@@ -961,7 +961,7 @@
     <div class="menu-actions">
         <a href="{{ route('login') }}" class="menu-login">Log in</a>
         <a href="{{ route('register') }}" class="cta-btn">
-            Get started
+            Get started free
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </a>
     </div>
@@ -980,7 +980,7 @@
             <p class="hero-subtitle">One workspace built for students.</p>
             <div class="hero-cta-row">
                 <a href="{{ route('register') }}" class="cta-btn">
-                    Get started free
+                    Get started
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                 </a>
                 <a href="{{ route('login') }}" class="cta-btn cta-btn-secondary">
@@ -1066,7 +1066,6 @@
                 <div class="folder-text" style="color:#fff;">
                     <h1 class="folder-card-title">Assignments</h1>
                     <h4 class="folder-card-h4">The dashboard view for every task.</h4>
-                    <p class="folder-card-body">Track assignments by status, subject, priority, deadline, and team. Search fast, spot urgent work, and add new tasks right from the dashboard.</p>
                 </div>
                 <div class="folder-visual">
                     <div class="app-mockup dash-mockup">
@@ -1156,7 +1155,6 @@
                 <div class="folder-text" style="color:#fff;">
                     <h1 class="folder-card-title">Team</h1>
                     <h4 class="folder-card-h4">Create, join, and manage study groups.</h4>
-                    <p class="folder-card-body">Use invite codes, see members, copy team codes, and keep shared assignments tied to the right classmates from the same dashboard flow.</p>
                 </div>
                 <div class="folder-visual">
                     <div class="app-mockup team-mockup">
@@ -1244,7 +1242,6 @@
                 <div class="folder-text" style="color:#fff;">
                     <h1 class="folder-card-title">Babu-Mu AI</h1>
                     <h4 class="folder-card-h4">The dashboard chatbot for assignment help.</h4>
-                    <p class="folder-card-body">Ask questions from the floating assistant, get structured replies, and keep the conversation close while you manage assignments.</p>
                 </div>
                 <div class="folder-visual">
                     <div class="app-mockup">
