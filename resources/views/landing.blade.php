@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Awfulnotes — Less stress. More done.</title>
+    <title>Awfulnotes</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,7 +42,11 @@
             --radius-2xl: 30px;
         }
 
-        html { scroll-behavior: smooth; }
+        html.lenis, html.lenis body { height: auto; }
+        .lenis.lenis-smooth { scroll-behavior: auto !important; }
+        .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+        .lenis.lenis-stopped { overflow: hidden; }
+        .lenis.lenis-smooth iframe { pointer-events: none; }
 
         body {
             font-family: 'Geist', system-ui, sans-serif;
@@ -971,8 +975,8 @@
 
     <div class="hero-content">
         <div class="hero-text">
-            <span class="pill-tag">For students</span>
-            <h1 class="hero-title">Less stress.<br>More done.</h1>
+            <span class="pill-tag">For LAZYERS</span>
+            <h1 class="hero-title">Your awfulness,<br>reminder.</h1>
             <p class="hero-subtitle">One workspace built for students.</p>
             <div class="hero-cta-row">
                 <a href="{{ route('register') }}" class="cta-btn">
@@ -984,7 +988,7 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                 </a>
             </div>
-            <p class="hero-fineprint">Try for free during beta, no credit card required, zero commitment</p>
+            <p class="hero-fineprint">Try for free, no credit card required.</p>
         </div>
     </div>
 </section>
@@ -1493,19 +1497,21 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 
 
-// lenis smooth scroll setup
-const lenis = new Lenis({
-    duration: 1.4,
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-    smoothTouch: false,
-});
-function raf(time) {
-    lenis.raf(time);
+// Lenis smooth scroll
+let lenis = null;
+if (typeof Lenis !== 'undefined') {
+    lenis = new Lenis({
+        duration: 1.0,
+        easing: (t) => 1 - Math.pow(1 - t, 3),
+    });
+    function raf(time) {
+        lenis.raf(time);
+        requestAnimationFrame(raf);
+    }
     requestAnimationFrame(raf);
 }
-requestAnimationFrame(raf);
 
-// Smooth anchor scroll with fixed nav offset
+// Anchor scroll dengan offset nav
 document.querySelectorAll('a[href^="#"]').forEach(link => {
     link.addEventListener('click', (event) => {
         const hash = link.getAttribute('href');
@@ -1516,24 +1522,14 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
 
         event.preventDefault();
         const menuHeight = menuEl ? menuEl.offsetHeight + 24 : 0;
-        const targetTop = target.getBoundingClientRect().top + window.scrollY - menuHeight;
 
-        window.scrollTo({
-            top: Math.max(targetTop, 0),
-            behavior: 'smooth'
-        });
-
+        if (lenis) {
+            lenis.scrollTo(target, { offset: -menuHeight });
+        } else {
+            const top = target.getBoundingClientRect().top + window.scrollY - menuHeight;
+            window.scrollTo({ top: Math.max(top, 0), behavior: 'smooth' });
+        }
         history.pushState(null, '', hash);
-    });
-});
-
-// FAQ accordion
-document.querySelectorAll('.faq-question').forEach(btn => {
-    btn.addEventListener('click', () => {
-        const item = btn.closest('.faq-item');
-        const isOpen = item.classList.contains('active');
-        document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('active'));
-        if (!isOpen) item.classList.add('active');
     });
 });
 

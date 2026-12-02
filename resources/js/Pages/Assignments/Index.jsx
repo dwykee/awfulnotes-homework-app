@@ -1,32 +1,29 @@
 import { useState, useRef, useEffect } from "react";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { Head, Link, router, usePage } from "@inertiajs/react";
+import { LayoutGrid, ListTodo, Loader, CircleCheck, Users, Plus, Zap, Search, Pencil, Trash2, Lightbulb, Calendar, Flame, TriangleAlert, Crown, Camera, X, Inbox, Image as ImageIcon } from "lucide-react";
 
 const STATUS = {
-    todo:        { label: "To Do",       color: "#3B82F6", bg: "#EFF6FF", dot: "#3B82F6" },
-    in_progress: { label: "In Progress", color: "#F59E0B", bg: "#FFFBEB", dot: "#F59E0B" },
-    done:        { label: "Done",        color: "#10B981", bg: "#ECFDF5", dot: "#10B981" },
-    late:        { label: "Late",        color: "#EF4444", bg: "#FEF2F2", dot: "#EF4444" },
+    todo:        { label: "To Do",       color: "#52525B", bg: "#F4F4F5", dot: "#71717A" },
+    in_progress: { label: "In Progress", color: "#800020", bg: "#F7E9ED", dot: "#800020" },
+    done:        { label: "Done",        color: "#3F6B52", bg: "#EEF4F0", dot: "#3F6B52" },
+    late:        { label: "Late",        color: "#B42318", bg: "#FEF1F0", dot: "#B42318" },
 };
 
 const PRIORITY = {
-    low:    { label: "Low",    color: "#64748B", ring: "#CBD5E1" },
-    medium: { label: "Medium", color: "#F59E0B", ring: "#FDE68A" },
-    high:   { label: "High",   color: "#EF4444", ring: "#FECACA" },
+    low:    { label: "Low",    color: "#D4D4D8", ring: "transparent" },
+    medium: { label: "Medium", color: "#A1A1AA", ring: "transparent" },
+    high:   { label: "High",   color: "#800020", ring: "transparent" },
 };
 
 const TYPES = ["Essay", "Quiz", "Project", "Laporan", "Presentasi", "Praktikum", "Lainnya"];
-const TYPES_COLORS = {
-    Essay: "#8B5CF6", Quiz: "#F59E0B", Project: "#10B981",
-    Laporan: "#3B82F6", Presentasi: "#EC4899", Praktikum: "#06B6D4", Lainnya: "#64748B",
-};
 
 const T = {
     primary: "#800020", accent: "#A0002A", primary3: "#5a0016",
-    bg: "#FFFFFF", surface: "#FFFFFF", surfaceAlt: "#F5E6EA",
-    border: "#E0E0E0", borderStr: "#BDBDBD",
-    text: "#1a1a1a", textMid: "#800020", textMute: "#C48A96",
-    inputBg: "#FDF5F7", cardShadow: "0 4px 20px rgba(128,0,32,0.10)",
+    bg: "#FFFFFF", surface: "#FFFFFF", surfaceAlt: "#F7F4F5",
+    border: "#E7E5E4", borderStr: "#D6D3D1",
+    text: "#1a1a1a", textMid: "#57534E", textMute: "#8E8A87",
+    inputBg: "#FAFAF9", cardShadow: "0 1px 3px rgba(0,0,0,0.06)",
 };
 
 function Badge({ children, color, bg }) {
@@ -39,149 +36,6 @@ function iStyle(extra = {}) {
         border: `1.5px solid ${T.border}`, background: T.inputBg,
         color: T.text, outline: "none", boxSizing: "border-box", ...extra,
     };
-}
-
-// ── CHATBOT ───────────────────────────────────────────────────
-function Chatbot() {
-    const [open, setOpen] = useState(false);
-    const [messages, setMessages] = useState([
-        { role: "ai", text: "Halo! Aku **Babu-Mu** 🤖, ada yang bisa di bantu?." }
-    ]);
-    const [input, setInput] = useState("");
-    const [loading, setLoading] = useState(false);
-    const bottomRef = useRef(null);
-    const dragRef = useRef(null);
-    const dragging = useRef(false);
-    const startOffset = useRef({ x: 0, y: 0 });
-    const [pos, setPos] = useState(null);
-
-    useEffect(() => {
-        bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-    }, [messages, open]);
-
-    useEffect(() => { if (!open) setPos(null); }, [open]);
-
-    const onDragStart = (e) => {
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        const rect = dragRef.current.getBoundingClientRect();
-        startOffset.current = { x: clientX - rect.left, y: clientY - rect.top };
-        dragging.current = true;
-
-        const onMove = (ev) => {
-            if (!dragging.current) return;
-            const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
-            const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
-            const W = dragRef.current.offsetWidth;
-            const H = dragRef.current.offsetHeight;
-            const x = Math.max(0, Math.min(window.innerWidth - W, cx - startOffset.current.x));
-            const y = Math.max(0, Math.min(window.innerHeight - H, cy - startOffset.current.y));
-            setPos({ x, y });
-        };
-        const onEnd = () => {
-            dragging.current = false;
-            window.removeEventListener("mousemove", onMove);
-            window.removeEventListener("mouseup", onEnd);
-            window.removeEventListener("touchmove", onMove);
-            window.removeEventListener("touchend", onEnd);
-        };
-        window.addEventListener("mousemove", onMove);
-        window.addEventListener("mouseup", onEnd);
-        window.addEventListener("touchmove", onMove, { passive: false });
-        window.addEventListener("touchend", onEnd);
-    };
-
-    const send = async () => {
-        const msg = input.trim();
-        if (!msg || loading) return;
-        setInput("");
-        setMessages(prev => [...prev, { role: "user", text: msg }]);
-        setLoading(true);
-        try {
-            const res = await fetch("/ai/chat", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content },
-                body: JSON.stringify({ message: msg }),
-            });
-            const data = await res.json();
-            setMessages(prev => [...prev, { role: "ai", text: data.reply || "Maaf, tidak bisa menjawab." }]);
-
-            // kalau AI BENERAN nambah tugas → refresh daftar assignment
-            if (data.action) {
-                router.reload({ only: ["assignments"] });
-            }
-        } catch {
-            setMessages(prev => [...prev, { role: "ai", text: "Dibilang belum tersedia, usaha dikit kek!" }]);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const formatText = (text) =>
-        text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br/>');
-
-    const chatStyle = pos
-        ? { position: "fixed", left: pos.x, top: pos.y, bottom: "auto", right: "auto" }
-        : { position: "fixed", bottom: 90, right: 16 };
-
-    return (
-        <>
-            {open && (
-                <div ref={dragRef} style={{ ...chatStyle, width: "min(360px, calc(100vw - 32px))", height: "min(480px, calc(100vh - 120px))", background: "#fff", borderRadius: 20, boxShadow: "0 20px 60px rgba(128,0,32,0.20)", border: `1.5px solid ${T.border}`, display: "flex", flexDirection: "column", zIndex: 999, animation: pos ? "none" : "slideUp 0.2s ease", touchAction: "none" }}>
-                    <style>{`
-                        @keyframes slideUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
-                        @keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-6px)} }
-                        .chat-bubble-ai { background:${T.surfaceAlt};color:${T.text};border-radius:4px 16px 16px 16px; }
-                        .chat-bubble-user { background:${T.primary};color:#fff;border-radius:16px 4px 16px 16px; }
-                        .chat-input:focus { border-color:${T.primary}!important; }
-                        .chat-header { cursor: grab; user-select: none; -webkit-user-select: none; }
-                        .chat-header:active { cursor: grabbing; }
-                    `}</style>
-
-                    {/* Header - drag handle */}
-                    <div className="chat-header" onMouseDown={onDragStart} onTouchStart={onDragStart}
-                        style={{ padding: "14px 18px", display: "flex", alignItems: "center", justifyContent: "space-between", background: `linear-gradient(135deg, ${T.primary}, ${T.accent})`, borderRadius: "18px 18px 0 0" }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                            <div style={{ width: 34, height: 34, borderRadius: 10, background: "rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>🤖</div>
-                            <div>
-                                <div style={{ fontSize: 13, fontWeight: 800, color: "#fff" }}>Babu-Mu</div>
-                                <div style={{ fontSize: 10, color: "rgba(255,255,255,0.7)" }}>✥ Drag me anywhere</div>
-                            </div>
-                        </div>
-                        <button onClick={() => setOpen(false)} onMouseDown={e => e.stopPropagation()} onTouchStart={e => e.stopPropagation()}
-                            style={{ background: "rgba(255,255,255,0.2)", border: "none", color: "#fff", width: 28, height: 28, borderRadius: 8, cursor: "pointer", fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center" }}>✕</button>
-                    </div>
-                    <div style={{ flex: 1, overflowY: "auto", padding: "14px", display: "flex", flexDirection: "column", gap: 10 }}>
-                        {messages.map((m, i) => (
-                            <div key={i} style={{ display: "flex", justifyContent: m.role === "user" ? "flex-end" : "flex-start" }}>
-                                <div className={m.role === "ai" ? "chat-bubble-ai" : "chat-bubble-user"} style={{ maxWidth: "82%", padding: "10px 14px", fontSize: 13, lineHeight: 1.6 }} dangerouslySetInnerHTML={{ __html: formatText(m.text) }} />
-                            </div>
-                        ))}
-                        {loading && (
-                            <div style={{ display: "flex", justifyContent: "flex-start" }}>
-                                <div className="chat-bubble-ai" style={{ padding: "10px 16px" }}>
-                                    <span style={{ display: "inline-flex", gap: 4 }}>
-                                        {[0,1,2].map(i => <span key={i} style={{ width: 6, height: 6, borderRadius: "50%", background: T.primary, animation: `bounce 1s ${i*0.2}s infinite`, display: "inline-block" }} />)}
-                                    </span>
-                                </div>
-                            </div>
-                        )}
-                        <div ref={bottomRef} />
-                    </div>
-                    <div style={{ padding: "10px 14px", borderTop: `1px solid ${T.border}`, display: "flex", gap: 8 }}>
-                        <input className="chat-input" placeholder="Tanya soal tugas..." value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => e.key === "Enter" && send()} style={{ flex: 1, padding: "9px 12px", borderRadius: 10, border: `1.5px solid ${T.border}`, fontSize: 13, outline: "none", background: T.inputBg, color: T.text }} />
-                        <button onClick={send} disabled={loading || !input.trim()} style={{ padding: "9px 14px", borderRadius: 10, background: input.trim() ? T.primary : T.border, border: "none", color: "#fff", fontSize: 13, fontWeight: 700, cursor: input.trim() ? "pointer" : "default" }}>Kirim</button>
-                    </div>
-                </div>
-            )}
-            <button onClick={() => setOpen(o => !o)}
-                onMouseEnter={e => e.currentTarget.style.transform = "scale(1.1)"}
-                onMouseLeave={e => e.currentTarget.style.transform = "scale(1)"}
-                style={{ position: "fixed", bottom: 24, right: 16, width: 52, height: 52, borderRadius: "50%", background: `linear-gradient(135deg, ${T.primary}, ${T.accent})`, border: "none", color: "#fff", fontSize: 22, cursor: "pointer", zIndex: 999, boxShadow: `0 8px 24px rgba(128,0,32,0.35)`, display: "flex", alignItems: "center", justifyContent: "center", transition: "transform 0.2s" }}>
-                {open ? "✕" : "🤖"}
-            </button>
-        </>
-    );
 }
 
 // ── TEAM PANEL ───────────────────────────────────────────────
@@ -258,7 +112,6 @@ function AssignmentCard({ item, selected, onSelect, teams }) {
     const daysLeft = item.deadline ? Math.ceil((new Date(item.deadline) - new Date()) / 86400000) : null;
     const statusInfo = STATUS[item.status];
     const priorityInfo = PRIORITY[item.priority];
-    const typeColor = TYPES_COLORS[item.type] || "#64748B";
     const teamInfo = teams.find(t => t.id === item.team_id);
     const [showEdit, setShowEdit] = useState(false);
     const [editForm, setEditForm] = useState({ title: item.title, subject: item.subject, lecturer: item.lecturer || "", status: item.status, priority: item.priority, type: item.type || "", deadline: item.deadline ? item.deadline.split("T")[0] : "", notes: item.notes || "", team_id: item.team_id || "" });
@@ -268,19 +121,18 @@ function AssignmentCard({ item, selected, onSelect, teams }) {
     const submitEdit = () => router.put(route("assignments.update", item.id), editForm, { preserveScroll: true, onFinish: () => setShowEdit(false) });
 
     const dl = () => {
-        if (!item.deadline) return { text: "No deadline", color: T.textMute };
-        if (item.status === "done") return { text: "✅ Done", color: "#10B981" };
-        if (daysLeft < 0) return { text: "⚠️ Overdue!", color: "#EF4444" };
-        if (daysLeft === 0) return { text: "🔥 Due today!", color: "#F97316" };
-        if (daysLeft <= 2) return { text: `⚡ ${daysLeft} days left`, color: "#F97316" };
-        return { text: `📅 ${daysLeft} days left`, color: T.textMid };
+        if (!item.deadline) return { Icon: Calendar, text: "No deadline", color: T.textMute };
+        if (item.status === "done") return { Icon: CircleCheck, text: "Done", color: "#10B981" };
+        if (daysLeft < 0) return { Icon: TriangleAlert, text: "Overdue!", color: "#EF4444" };
+        if (daysLeft === 0) return { Icon: Flame, text: "Due today!", color: "#F97316" };
+        if (daysLeft <= 2) return { Icon: Zap, text: `${daysLeft} days left`, color: "#F97316" };
+        return { Icon: Calendar, text: `${daysLeft} days left`, color: T.textMid };
     };
     const deadline = dl();
 
     return (
         <>
-            <div onClick={() => onSelect(item.id)} style={{ background: T.surface, borderRadius: 18, border: `2px solid ${selected ? T.primary : T.border}`, boxShadow: selected ? `0 0 0 4px ${T.primary}20, ${T.cardShadow}` : T.cardShadow, padding: "18px 18px 14px", cursor: "pointer", transition: "all 0.2s ease", width: "100%", boxSizing: "border-box", position: "relative", overflow: "hidden" }}>
-                <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: `linear-gradient(90deg, ${T.primary}, ${T.accent})`, borderRadius: "18px 18px 0 0" }} />
+            <div onClick={() => onSelect(item.id)} style={{ background: T.surface, borderRadius: 18, border: `2px solid ${selected ? T.primary : T.border}`, boxShadow: selected ? `0 0 0 3px ${T.primary}18` : T.cardShadow, padding: "18px 18px 14px", cursor: "pointer", transition: "all 0.2s ease", width: "100%", boxSizing: "border-box", position: "relative", overflow: "hidden" }}>
                 <div style={{ position: "absolute", top: 14, right: 14, width: 10, height: 10, borderRadius: "50%", background: priorityInfo.color, boxShadow: `0 0 0 3px ${priorityInfo.ring}` }} />
                 {teamInfo && <div style={{ position: "absolute", top: 12, left: 18, fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 20, background: T.surfaceAlt, color: T.primary, border: `1px solid ${T.border}` }}>👥 {teamInfo.name}</div>}
                 <div style={{ marginTop: teamInfo ? 20 : 0 }}>
@@ -305,19 +157,20 @@ function AssignmentCard({ item, selected, onSelect, teams }) {
                     
                     <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
                         <Badge color={statusInfo.color} bg={statusInfo.bg}><span style={{ width: 5, height: 5, borderRadius: "50%", background: statusInfo.dot, display: "inline-block", marginRight: 4 }} />{statusInfo.label}</Badge>
-                        {item.type && <Badge color={typeColor}>{item.type}</Badge>}
+                        {item.type && <Badge color="#52525B" bg="#F4F4F5">{item.type}</Badge>}
                     </div>
-                    <div style={{ fontSize: 12, fontWeight: 600, color: deadline.color }}>{deadline.text}</div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, fontWeight: 600, color: deadline.color }}>
+                        <deadline.Icon size={14} />{deadline.text}
+                    </div>
                     {daysLeft !== null && item.status !== "done" && (
                         <div style={{ height: 3, background: T.surfaceAlt, borderRadius: 4, marginTop: 8 }}>
-                            <div style={{ height: "100%", width: `${Math.max(0, Math.min(100, 100 - (daysLeft / 14) * 100))}%`, background: daysLeft < 3 ? "#EF4444" : daysLeft < 7 ? "#F59E0B" : T.primary, borderRadius: 4, transition: "width 0.5s ease" }} />
+                            <div style={{ height: "100%", width: `${Math.max(0, Math.min(100, 100 - (daysLeft / 14) * 100))}%`, background: daysLeft < 3 ? T.primary : "#A8A29E", borderRadius: 4, transition: "width 0.5s ease" }} />
                         </div>
                     )}
                 </div>
                 {selected && (
                     <div style={{ marginTop: 14, borderTop: `1px dashed ${T.border}`, paddingTop: 12 }} onClick={e => e.stopPropagation()}>
-                        {item.notes && <div style={{ marginBottom: 10, padding: "10px 13px", borderRadius: 10, background: "#FFFBEB", border: "1px solid #FDE68A", fontSize: 12, color: "#92400E" }}>💡 {item.notes}</div>}
-                        <div style={{ fontSize: 10, fontWeight: 700, color: T.textMute, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 8 }}>Change Status</div>
+                        <div style={{ marginBottom: 10, padding: "10px 13px", borderRadius: 10, background: T.surfaceAlt, border: `1px solid ${T.border}`, color: T.textMid, fontSize: 12, display: "flex", alignItems: "center", gap: 6 }}><Lightbulb size={14} /> {item.notes}</div>                                  <div style={{ fontSize: 10, fontWeight: 700, color: T.textMute, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 8 }}>Change Status</div>
                         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
                             {Object.keys(STATUS).filter(s => s !== item.status).map(s => <button key={s} onClick={() => changeStatus(s)} style={{ fontSize: 11, padding: "5px 11px", borderRadius: 20, cursor: "pointer", fontWeight: 600, background: STATUS[s].bg, color: STATUS[s].color, border: `1px solid ${STATUS[s].dot}40` }}>→ {STATUS[s].label}</button>)}
                         </div>
@@ -465,29 +318,65 @@ function AddModal({ onClose, teams }) {
 }
 
 // ── MOBILE BOTTOM NAV ─────────────────────────────────────────
-function MobileBottomNav({ filterStatus, setFilterStatus, onAdd, onTeam, list }) {
+function MobileBottomNav({ filterStatus, setFilterStatus, onAdd, list }) {
+    const items = [
+        { key: "all",         Icon: LayoutGrid,  label: "All",      count: list.length },
+        { key: "todo",        Icon: ListTodo,    label: "To Do",    count: list.filter(d => d.status === "todo").length },
+        { key: "in_progress", Icon: Loader,      label: "Progress", count: list.filter(d => d.status === "in_progress").length },
+        { key: "done",        Icon: CircleCheck, label: "Done",     count: list.filter(d => d.status === "done").length },
+    ];
+
+    const btnStyle = (active) => ({
+        flex: 1, height: "100%",
+        display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4,
+        background: "none", border: "none", cursor: "pointer",
+        color: active ? T.primary : T.textMute,
+    });
+    const labelStyle = { fontSize: 10, fontWeight: 700, letterSpacing: "0.02em", lineHeight: 1 };
+
+    const renderItem = ({ key, Icon, label, count }) => {
+        const active = filterStatus === key;
+        return (
+            <button key={key} onClick={() => setFilterStatus(key)} style={btnStyle(active)}>
+                <span style={{ position: "relative", display: "flex" }}>
+                    <Icon size={22} strokeWidth={active ? 2.4 : 1.8} />
+                    {count > 0 && (
+                        <span style={{
+                            position: "absolute", top: -6, right: -11,
+                            minWidth: 16, height: 16, padding: "0 4px", borderRadius: 8,
+                            background: T.primary, color: "#fff",
+                            fontSize: 9, fontWeight: 800,
+                            display: "flex", alignItems: "center", justifyContent: "center",
+                        }}>{count}</span>
+                    )}
+                </span>
+                <span style={labelStyle}>{label}</span>
+            </button>
+        );
+    };
+
     return (
-        <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: "#fff", borderTop: `1px solid ${T.border}`, display: "flex", alignItems: "center", justifyContent: "space-around", padding: "8px 0 env(safe-area-inset-bottom, 8px)", zIndex: 90, boxShadow: "0 -4px 20px rgba(128,0,32,0.08)" }}>
-            {[
-                { key: "all", icon: <img src="/images/all.png" style={{ width: 20, height: 20 }} />, label: "All", count: list.length },
-                { key: "todo", icon: <img src="/images/todo.png" style={{ width: 16, height: 16 }} />, label: "To Do", count: list.filter(d => d.status === "todo").length },
-                { key: "in_progress", icon: <img src="/images/progress.png" style={{ width: 16, height: 16 }} />, label: "Progress", count: list.filter(d => d.status === "in_progress").length },
-                { key: "done", icon: <img src="/images/checkmark.png" style={{ width: 16, height: 16 }} />, label: "Done", count: list.filter(d => d.status === "done").length },
-            ].map(item => (
-                <button key={item.key} onClick={() => setFilterStatus(item.key)} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2, background: "none", border: "none", cursor: "pointer", padding: "4px 8px", borderRadius: 10, color: filterStatus === item.key ? T.primary : T.textMute }}>
-                    <span style={{ fontSize: 18 }}>{item.icon}</span>
-                    <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.03em" }}>{item.label}</span>
-                    {item.count > 0 && <span style={{ fontSize: 9, fontWeight: 800, color: filterStatus === item.key ? T.primary : T.textMute }}>{item.count}</span>}
-                </button>
-            ))}
-            <button onClick={onTeam} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2, background: "none", border: "none", cursor: "pointer", padding: "4px 8px", borderRadius: 10, color: T.textMute }}>
-                <img src="/images/team.png" style={{ width: 20, height: 20 }} />
-                <span style={{ fontSize: 9, fontWeight: 700 }}>Team</span>
+        <div style={{
+            position: "fixed", bottom: 0, left: 0, right: 0,
+            height: 64, paddingBottom: "env(safe-area-inset-bottom, 0px)",
+            background: "#fff", borderTop: `1px solid ${T.border}`,
+            display: "flex", alignItems: "stretch",
+            zIndex: 90, boxShadow: "0 -4px 20px rgba(128,0,32,0.08)",
+        }}>
+            {items.slice(0, 2).map(renderItem)}
+
+        {/* Add: di tengah, sejajar */}
+        <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <button onClick={onAdd} aria-label="Add assignment" style={{
+                width: 44, height: 44, borderRadius: 12,
+                background: T.primary, border: "none", color: "#fff", cursor: "pointer",
+                display: "flex", alignItems: "center", justifyContent: "center",
+            }}>
+                <Plus size={22} strokeWidth={2.4} />
             </button>
-            <button onClick={onAdd} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2, background: T.primary, border: "none", cursor: "pointer", padding: "8px 16px", borderRadius: 12, color: "#fff" }}>
-                <span style={{ fontSize: 18 }}>＋</span>
-                <span style={{ fontSize: 9, fontWeight: 700 }}>Add</span>
-            </button>
+        </div>
+
+            {items.slice(2).map(renderItem)}
         </div>
     );
 }
@@ -576,7 +465,8 @@ export default function Index({ assignments, teams, flash }) {
                     .topbar-inner { flex-direction: column; height: auto !important; padding: 10px 16px !important; gap: 10px; }
                     .topbar-left { width: 100%; }
                     .topbar-right { width: 100%; justify-content: space-between !important; }
-                    .topbar-team-btn { display: none !important; }
+                    .team-label { display: none; }
+                    .topbar-search { width: auto !important; flex: 1; }
                     .topbar-add-btn { display: none !important; }
                 }
 
@@ -610,12 +500,20 @@ export default function Index({ assignments, teams, flash }) {
                         </div>
                     </div>
                     <div style={{ display: "flex", gap: 10, alignItems: "center" }} className="topbar-right">
-                        <input placeholder="🔍  Search..." value={search} onChange={e => setSearch(e.target.value)} style={{ padding: "8px 14px", border: `1.5px solid ${T.border}`, borderRadius: 22, fontSize: 12, color: T.text, outline: "none", width: 200, background: T.bg, flex: 1, minWidth: 0 }} className="topbar-search" />
+                        <div className="topbar-search" style={{ position: "relative", width: 200, flex: 1, minWidth: 0 }}>
+                            <Search size={15} style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", color: T.textMute, pointerEvents: "none" }} />
+                            <input
+                                placeholder="Search..."
+                                value={search}
+                                onChange={e => setSearch(e.target.value)}
+                                style={{ width: "100%", padding: "8px 14px 8px 36px", border: `1.5px solid ${T.border}`, borderRadius: 22, fontSize: 12, color: T.text, outline: "none", background: T.bg }}
+                            />
+                        </div>
                         <button onClick={() => setShowTeamPanel(true)} className="topbar-team-btn" style={{ padding: "9px 14px", borderRadius: 12, border: `1.5px solid ${T.border}`, background: "#fff", color: T.primary, fontSize: 13, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
-                            👥 Collegemate {teamList.length > 0 && <span style={{ background: T.primary, color: "#fff", borderRadius: 8, fontSize: 11, padding: "1px 6px" }}>{teamList.length}</span>}
+                            <Users size={16} /> <span className="team-label">Collegemate</span> {teamList.length > 0 && <span style={{ background: T.primary, color: "#fff", borderRadius: 18, fontSize: 11, padding: "1px 6px" }}>{teamList.length}</span>}
                         </button>
-                        <button onClick={() => setShowModal(true)} className="topbar-add-btn" style={{ padding: "9px 18px", borderRadius: 12, background: T.primary, border: "none", color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", boxShadow: `0 4px 14px ${T.primary}40` }}>
-                            <span style={{ fontSize: 16 }}>+</span> Add Assignment
+                        <button onClick={() => setShowModal(true)} className="topbar-add-btn" style={{ padding: "9px 18px", borderRadius: 12, background: T.primary, border: "none", color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
+                            <Plus size={16} /> Add Assignment
                         </button>
                     </div>
                 </div>
@@ -658,7 +556,7 @@ export default function Index({ assignments, teams, flash }) {
                     <div className="main-padding" style={{ flex: 1, minWidth: 0 }}>
                         {urgent.length > 0 && (
                             <div style={{ marginBottom: 20, padding: "12px 16px", borderRadius: 14, background: "linear-gradient(135deg, #FFF7ED, #FEF3C7)", border: "1.5px solid #FDE68A", display: "flex", alignItems: "center", gap: 10 }}>
-                                <span style={{ fontSize: 20, flexShrink: 0 }}>⚡</span>
+                                <Zap size={20} color="#B45309" style={{ flexShrink: 0 }} />
                                 <div>
                                     <div style={{ fontSize: 13, fontWeight: 700, color: "#92400E" }}>{urgent.length} assignment due in 2 days!</div>
                                     <div style={{ fontSize: 12, color: "#B45309", marginTop: 2 }}>{urgent.map(u => u.title).join(", ")}</div>
@@ -687,12 +585,10 @@ export default function Index({ assignments, teams, flash }) {
             {showModal && <AddModal onClose={() => setShowModal(false)} teams={teamList} />}
             {showTeamPanel && <TeamPanel teams={teamList} onClose={() => setShowTeamPanel(false)} />}
 
-            {/* Mobile bottom nav */}
-            <div className="mobile-bottom-nav">
-                <MobileBottomNav filterStatus={filterStatus} setFilterStatus={setFilterStatus} onAdd={() => setShowModal(true)} onTeam={() => setShowTeamPanel(true)} list={list} />
-            </div>
-
-            <Chatbot />
+        {/* Mobile bottom nav */}
+        <div className="mobile-bottom-nav">
+            <MobileBottomNav filterStatus={filterStatus} setFilterStatus={setFilterStatus} onAdd={() => setShowModal(true)} list={list} />
+        </div>
         </AuthenticatedLayout>
     );
 }
