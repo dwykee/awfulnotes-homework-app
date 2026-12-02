@@ -23,6 +23,10 @@
             "dest": "/public/favicon.$1"
         },
         {
+            "src": "/images/(.*)",
+            "dest": "/public/images/$1"
+        },
+        {
             "src": "/apple-touch-icon.png",
             "dest": "/public/apple-touch-icon.png"
         },
@@ -36,7 +40,7 @@
         }
     ],
     "env": {
-        "APP_NAME": "Laravel Vercel",
+        "APP_NAME": "awfulnotes",
         "APP_DEBUG": "false",
         "APP_CONFIG_CACHE": "/tmp/config.php",
         "APP_EVENTS_CACHE": "/tmp/events.php",
