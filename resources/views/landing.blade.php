@@ -961,7 +961,7 @@
     <div class="menu-actions">
         <a href="{{ route('login') }}" class="menu-login">Log in</a>
         <a href="{{ route('register') }}" class="cta-btn">
-            Get started free
+            Get started
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </a>
     </div>
@@ -1445,7 +1445,7 @@
             <p class="cta-subtitle">Might as well see what all the fuss is about.</p>
         </div>
         <a href="{{ route('register') }}" class="cta-btn" style="min-width:200px;">
-            Get started free
+            Get started
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </a>
     </div>
